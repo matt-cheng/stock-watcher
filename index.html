@@ -508,12 +508,12 @@ function renderCards() {
     return `<div class="stock-card" data-ticker="${t}" draggable="true" onclick="if(!didDrag)openChart('${t}')">
       <div class="drag-handle" data-drag="${t}"></div>
       <div class="card-top">
-        <span class="ticker">${d.symbol}</span>
+        <span class="ticker">${esc(d.symbol)}</span>
         <button class="remove-btn" onclick="event.stopPropagation();removeStock('${t}')">×</button>
       </div>
       <div class="price">$${d.price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
       <span class="change-badge ${cls}">${arrow} ${display}</span>
-      ${d.name && d.name !== d.symbol ? `<div class="card-name">${d.name}</div>` : ''}
+      ${d.name && d.name !== d.symbol ? `<div class="card-name">${esc(d.name)}</div>` : ''}
       <div class="card-hint">CLICK FOR CHART · DRAG TO REORDER</div>
       <div class="drag-grip"><span></span><span></span><span></span></div>
     </div>`;
@@ -798,6 +798,11 @@ async function save() { await storageSet('tickers', JSON.stringify(tickers)); }
 
 // ── toast ─────────────────────────────────────────────────────────────────────
 let toastTimer;
+// Quote names come from Yahoo or the Apps Script, so escape them before innerHTML.
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
 function showToast(msg, type='') {
   const el = document.getElementById('toast');
   el.textContent = msg; el.className = `toast show ${type}`;
